@@ -9,6 +9,7 @@
   "repository": { "type": "git", "url": "git+https://github.com/deepakdm2004-ops/dont-mention-it.git" },
   "scripts": {
     "start": "node start.mjs",
-    "test": "node --test test/chats.test.js test/room.test.js"
+    "test": "node --test test/hide.test.js test/store.test.js test/chats.test.js test/room.test.js test/private.test.js",
+    "check": "node scripts/check-private.mjs"
   }
 }

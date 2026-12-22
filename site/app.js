@@ -11,7 +11,7 @@ $('again').addEventListener('click', rematch);
 
 $('what').addEventListener('click', () => {
   scene.hush(6);
-  $('hint').textContent = 'your own ai, writing the way you do. free, built from over 600 posts by people who are good at this. it runs on your computer, so we never see a word.';
+  $('hint').textContent = 'your own ai, writing the way you do. free, built from over 600 posts by people who are good at this. it runs on your computer and talks to your own ai. we never see a word.';
 });
 $('other').addEventListener('click', () => $('slip').showModal());
 $('prompt').addEventListener('click', async () => {

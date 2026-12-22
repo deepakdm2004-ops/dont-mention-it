@@ -1,8 +1,32 @@
+# Private: what people write here
 me/
-my-chats.md
-out/
-.vercel/
-node_modules/
+me-*/
+my-chats*.md
+talk.json
+era.json
+*.damaged-*
+*.tmp
+.lock
+
+# AI session data
+*.jsonl
+.claude/
+.codex/
+
+# Secrets and settings
 .env*
+!.env.example
+*.pem
+*.key
+*.p12
+.vercel/
+
+# Everything else
+out/
+node_modules/
+*.log
+*.sqlite*
+*.db
+*.zip
 .DS_Store
 ._*
