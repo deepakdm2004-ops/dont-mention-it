@@ -1,0 +1,86 @@
+@font-face { font-family: Host; src: url(host.woff2) format('woff2'); font-weight: 300 800; font-display: swap; }
+:root {
+  color-scheme: light;
+  --paper: #fbf6ea;
+  --lift: #fffdf7;
+  --line: #ddd2bb;
+  --ink: #241a14;
+  --ink-2: #6b5c4f;
+  --red: #b92f1c;
+  --red-2: #96230f;
+  --blue: #2f5d86;
+  --glass: #f2c14e;
+  --edge: clamp(1.25rem, 4vw, 2.75rem);
+  --wide: 36rem;
+}
+:root.dark { color-scheme: dark; --paper: #141512; --lift: #1e1f1b; --line: #3a3a33; --ink: #f1e8d5; --ink-2: #b0a48f; --blue: #6f9cc4; --glass: #3a3a33; }
+*, *::before, *::after { box-sizing: border-box; }
+body { display: flex; flex-direction: column; min-height: 100svh; margin: 0; background: var(--paper); color: var(--ink); font: 400 1.125rem/1.5 Host, system-ui, sans-serif; letter-spacing: -0.012em; -webkit-font-smoothing: antialiased; transition: background 300ms, color 300ms; }
+p, h1, h2 { margin: 0; }
+button, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+button { min-height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
+a { color: inherit; text-underline-offset: 0.22em; }
+button:hover { text-decoration: underline; text-underline-offset: 0.22em; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 0.2rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.top { display: flex; align-items: flex-start; justify-content: space-between; padding: 0 var(--edge); font-size: 1rem; }
+.top h1 { padding-top: 1.15rem; font-size: inherit; font-weight: 500; }
+.top > :last-child { margin-top: 0.55rem; }
+.lamp { position: absolute; top: 0; left: 50%; width: 2.75rem; height: 4.5rem; translate: -50%; line-height: 0; }
+.lamp .glass { fill: var(--glass); stroke: var(--ink); stroke-width: 1.5; transition: fill 300ms; }
+
+/* The talk. Your lines are quiet, its lines are plain, the post is the big thing. */
+main { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; width: min(var(--wide), 100% - 2 * var(--edge)); margin-inline: auto; padding: 5rem 0 2rem; }
+.talk > * + * { margin-top: 1.75rem; }
+.mine { color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.mine::before { content: 'you'; display: block; font-size: 0.875rem; font-weight: 550; }
+.its .words { white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
+.its .draft { margin: 1.5rem 0 1.1rem; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem); font-weight: 500; line-height: 1.28; letter-spacing: -0.022em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.its .draft.long { font-size: 1.25rem; font-weight: 450; line-height: 1.45; letter-spacing: -0.014em; }
+.its .from { color: var(--ink-2); font-size: 0.9375rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.acts { display: flex; flex-wrap: wrap; gap: 0 1.35rem; margin-top: 0.6rem; font-size: 1rem; font-weight: 550; }
+.acts :disabled { color: var(--ink-2); text-decoration: none; cursor: default; }
+
+/* Two corners, still at it. */
+.busy { display: flex; align-items: center; gap: 0.3rem; margin-top: 1.75rem; color: var(--ink-2); font-size: 0.9375rem; }
+.busy span { margin-left: 0.6rem; }
+.busy i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--blue); animation: jab 900ms ease-in-out infinite; }
+.busy i + i { background: var(--red); animation-name: hook; }
+@keyframes jab { 0%, 60%, 100% { translate: 0; } 20% { translate: 0.28rem; } 32% { translate: -0.12rem; } }
+@keyframes hook { 0%, 15%, 100% { translate: 0; } 26% { translate: 0.16rem; } 60% { translate: -0.28rem; } 75% { translate: 0; } }
+
+.desk { position: sticky; bottom: 0; width: min(var(--wide), 100% - 2 * var(--edge)); margin-inline: auto; padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); background: var(--paper); transition: background 300ms; }
+.desk form { display: flex; align-items: flex-end; gap: 1rem; padding: 0.9rem 0 0.7rem; border-bottom: 1.5px solid var(--ink-2); }
+.desk form:focus-within { border-color: var(--ink); }
+.desk label { flex: 1; min-width: 0; display: flex; cursor: text; }
+.desk textarea { flex: 1; width: 100%; min-width: 0; field-sizing: content; min-height: 2.75rem; max-height: 32svh; padding: 0.5rem 0; border: 0; outline: 0; background: none; resize: none; font-size: 1.25rem; line-height: 1.75rem; }
+::placeholder { color: var(--ink-2); opacity: 1; }
+.go, .pill { flex: none; padding-inline: 1.15rem; border-radius: 1.4rem; background: var(--red); color: #fff6ea; font-size: 1rem; font-weight: 550; transition: background 160ms, scale 160ms; }
+.go:hover, .pill:hover { background: var(--red-2); text-decoration: none; }
+.go:active, .pill:active { scale: 0.96; }
+.go:disabled, .pill:disabled { background: var(--line); color: var(--ink); cursor: progress; }
+.hint { min-height: 1.4rem; margin-top: 0.6rem; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.4; }
+footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.35rem; margin-top: 0.4rem; font-size: 0.9375rem; }
+.coffee { margin-left: auto; color: var(--ink-2); }
+.coffee a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); font-weight: 550; }
+
+.slip { width: min(32rem, 100% - 2.5rem); max-height: calc(100svh - 2rem); overflow: auto; padding: 1.75rem; border: 1px solid var(--line); border-radius: 1.1rem; background: var(--lift); color: var(--ink); font-size: 1.0625rem; }
+.slip::backdrop { background: #1410095c; }
+.slip h2 { font-size: 1.375rem; font-weight: 550; }
+.slip .way, .slip .small { margin-top: 0.8rem; }
+.slip .small { color: var(--ink-2); font-size: 0.9375rem; }
+.slip .grab { display: inline-flex; align-items: center; min-height: 2.5rem; padding-inline: 1rem; border: 1.5px solid var(--ink); border-radius: 1.4rem; font-weight: 550; text-decoration: none; cursor: grab; }
+.sheet { display: block; width: 100%; margin-top: 0.9rem; padding: 0.8rem 0.9rem; border: 1px solid var(--ink-2); border-radius: 0.6rem; background: var(--paper); font-size: 1rem; line-height: 1.45; resize: vertical; }
+.slip .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin-top: 1rem; }
+.slip .shut { font-weight: 550; }
+.slip .keep { padding: 1rem 0; border-bottom: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 34rem) { .coffee { margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
+.acts:empty { display: none; }
+/* Before anything is said, the hello has the page to itself. */
+.fresh main { justify-content: center; padding-top: 6rem; }
+.fresh .its .words { font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem); line-height: 1.42; letter-spacing: -0.018em; }
+.fresh .acts { margin-top: 1.1rem; }

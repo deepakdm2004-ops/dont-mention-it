@@ -1,0 +1,8 @@
+me/
+my-chats.md
+out/
+.vercel/
+node_modules/
+.env*
+.DS_Store
+._*

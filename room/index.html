@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>your double</title>
+<meta name="description" content="write posts that sound like you.">
+<meta name="theme-color" content="#fbf6ea">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/host.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>don't mention it</h1>
+  <button class="lamp" id="lights" aria-pressed="false" aria-label="lights off"><svg viewBox="0 0 24 64" width="24" height="64" aria-hidden="true"><path d="M12 0v34" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 33h7v6h-7z" fill="currentColor"/><path class="glass" d="M8.5 39h7c0 3.6 3.5 5.6 3.5 10.2a7 7 0 0 1-14 0C5 44.600 8.500 42.600 8.500 39z"/></svg></button>
+  <button id="kept">kept</button>
+</header>
+
+<main>
+  <div id="talk" class="talk" role="log" aria-label="you and your double"></div>
+  <p class="busy" id="busy" role="status" hidden><i></i><i></i><span>fighting over the words</span></p>
+</main>
+
+<div class="desk">
+  <form id="door">
+    <label><span class="sr">talk to your double</span><textarea id="text" rows="1" placeholder="say it" aria-describedby="hint"></textarea></label>
+    <button class="go">send</button>
+  </form>
+  <p class="hint" id="hint" role="status"></p>
+  <footer>
+    <button id="posts">my old posts</button>
+    <button id="chats">my ai chats</button>
+    <button id="over">start over</button>
+    <p class="coffee">to support this, <a id="coffee" target="_blank" rel="noopener">buy me a chai</a></p>
+  </footer>
+</div>
+
+<dialog class="slip" id="posts-slip" aria-labelledby="posts-h">
+  <h2 id="posts-h">my old posts</h2>
+  <p class="way">paste your best ten, from x or linkedin. put --- on its own line between them. captions and messages work too.</p>
+  <label><span class="sr">your old posts</span><textarea id="posts-text" class="sheet" rows="7"></textarea></label>
+  <p class="way">on x, you can drag <a class="grab" id="grab" href="#">grab my posts</a> to your bookmarks bar, open <a href="https://x.com/profile" target="_blank" rel="noopener">your profile</a> and click it there.</p>
+  <p class="small">they're saved on this computer. your own ai reads them when it answers.</p>
+  <p class="row"><button type="button" class="pill" id="posts-add">add them</button> <button type="button" class="shut">not now</button></p>
+</dialog>
+
+<dialog class="slip" id="chats-slip" aria-labelledby="chats-h">
+  <h2 id="chats-h">my ai chats</h2>
+  <p class="way" id="chats-note">you're more honest with an ai than you are in public. i can look through what you typed to claude code and codex on this computer, and find posts you never wrote.</p>
+  <label id="chats-sheet" hidden><span class="sr">what i found, edit it before i use it</span><textarea id="chats-text" class="sheet" rows="10" spellcheck="false"></textarea></label>
+  <p class="row"><button type="button" class="pill" id="chats-go">let me look</button> <button type="button" class="shut">no</button></p>
+</dialog>
+
+<dialog class="slip" id="kept-slip" aria-labelledby="kept-h">
+  <h2 id="kept-h">kept</h2>
+  <div id="kept-list"></div>
+  <p class="row"><button type="button" class="shut">close</button></p>
+</dialog>
+
+<dialog class="slip" id="over-slip" aria-labelledby="over-h">
+  <h2 id="over-h">start over?</h2>
+  <p class="way">a new talk keeps your posts and the drafts you liked. forgetting deletes everything i know about you from this computer.</p>
+  <p class="row"><button type="button" class="pill" id="over-talk">new talk</button> <button type="button" class="shut" id="over-all">forget me</button> <button type="button" class="shut">never mind</button></p>
+</dialog>
+
+<script type="module" src="/room.js"></script>
+</body>
+</html>

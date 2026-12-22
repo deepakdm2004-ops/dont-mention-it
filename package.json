@@ -1,0 +1,14 @@
+{
+  "name": "dont-mention-it",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Your own AI, writing posts the way you do. Runs on your computer with Claude Code or Codex.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "repository": { "type": "git", "url": "git+https://github.com/deepakdm2004-ops/dont-mention-it.git" },
+  "scripts": {
+    "start": "node start.mjs",
+    "test": "node --test test/chats.test.js test/room.test.js"
+  }
+}

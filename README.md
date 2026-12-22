@@ -1,38 +1,109 @@
-# Don't Mention It
+<p align="center"><img src="room/icon.svg" width="96" alt="A hanging light bulb"></p>
 
-A prompt that makes the AI you already use write posts that sound like you. No app, no account, no training.
+<h1 align="center">Don't Mention It</h1>
 
-## Use it
+<p align="center">Your own AI, writing posts the way you do.<br>Built with tech founders in mind. Free, and it runs on your computer.</p>
 
-1. Copy everything in [`PROMPT.md`](PROMPT.md).
-2. Paste it into a new chat, or into a Claude Project's instructions. For Claude Code, save it as `CLAUDE.md` in an empty folder. For Codex, save it as `AGENTS.md`.
-3. Paste 10 to 50 of your own posts at the bottom, under MY POSTS, with `---` between them.
-4. Say what happened to you today.
+<p align="center">
+  <a href="https://github.com/deepakdm2004-ops/dont-mention-it/actions/workflows/test.yml"><img src="https://github.com/deepakdm2004-ops/dont-mention-it/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/deepakdm2004-ops/dont-mention-it/releases"><img src="https://img.shields.io/github/v/release/deepakdm2004-ops/dont-mention-it" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT licence"></a>
+  <img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="No dependencies">
+</p>
 
-It answers with your voice card first. Correct that before you ask for posts. Everything after depends on it.
+<p align="center"><a href="https://dont-mention-it.vercel.app">Website</a> · <a href="#start">Start</a> · <a href="#where-your-words-go">Privacy</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
-## Get your own posts
+![The website: two fighters under a hanging bulb, a crowd around them, and one line to copy.](docs/website.jpg)
 
-- **X:** Settings, Your account, Download an archive of your data.
-- **LinkedIn:** Settings, Data privacy, Get a copy of your data. Your posts are in `Shares.csv`.
-- **Quick way:** copy your best 10 by hand.
+It asks what you're up to, listens to how you talk, and gives you one post at a time. Under each draft it shows which of your own words it came from.
+
+<p align="center"><img src="docs/page.png" width="620" alt="The writing page. A founder describes launch week and gets one draft back in their own words."></p>
+
+<p align="center"><sub>A real answer to a made-up founder.</sub></p>
+
+## Start
+
+Paste this into Claude Code or Codex:
+
+```
+set up github.com/deepakdm2004-ops/dont-mention-it and start it
+```
+
+Or do it yourself. You need Node 18 or newer, and there's nothing to install:
+
+```
+git clone https://github.com/deepakdm2004-ops/dont-mention-it
+cd dont-mention-it
+node start.mjs
+```
+
+A page opens at http://localhost:4322. Talk to it there, or open Claude Code or Codex in this folder and say hi. Both share the same notes, so you can switch.
+
+**No Claude Code or Codex?** Copy [`PROMPT.md`](PROMPT.md) into any AI chat.
+
+| | Status |
+|---|---|
+| Mac with Claude Code | Works, tested |
+| Codex | Written, not tested yet |
+| Linux | Automated tests only |
+| Windows | Not supported yet |
+
+## What to give it
+
+Any of these, or none:
+
+- **Nothing.** It gets you talking and learns from how you answer.
+- **A rough draft.** It fixes it with your grammar and your vocabulary.
+- **Your old posts.** Your best ten is plenty.
+- **Your AI chats.** You're more honest there than in public. Press "my ai chats" and it collects what you typed to Claude Code and Codex on this computer. You read it, delete what you like, then decide if it can use it.
+
+## For founders
+
+Launch day is one post. The weeks around it are the hard part. The prompt works out where you are, then asks for the thing worth posting:
+
+| Where you are | What it looks for |
+|---|---|
+| Before it's out | One thing it does, shown |
+| Launch day | What you used it for yourself |
+| The week after | Someone using it in a way you didn't plan |
+| A few weeks in | A real number, and what's still broken |
+| Keep going or stop | The decision, and what nearly changed it |
+| Nothing to launch | A doubt, a habit, a person who helped |
+
+Not a founder? It works the same way. That part stays out of your way.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[You, on the page] <--> B[start.mjs<br>on your computer]
+  C[You, in the terminal] <--> D
+  B <--> D[Your own<br>Claude Code or Codex]
+  B <--> E[(me/<br>your private notes)]
+  D -.-> E
+```
+
+## Where your words go
+
+- Everything is saved in the `me/` folder here. Git ignores it. Don't upload it.
+- When you ask for something, your messages, posts and allowed chats go to your own Claude or Codex, the same as if you had typed them there. They go nowhere else.
+- The chat collector hides passwords, keys, emails, phone numbers, links and file paths when they're easy to spot. It doesn't hide names or private stories. Read it before you allow it.
+- "Start over", then "forget me", deletes all of it.
+
+It uses your own Claude or Codex plan, so long talks count towards your limits.
 
 ## What it's based on
 
-This comes from reading over 600 public posts by nine writers, and three long articles, and noting how they are built. None of their posts are in this repo, and it isn't connected to or endorsed by any of them.
+Built after studying over 600 public posts, plus summaries of 377 posts by a tech founder from 2022 to 2026. It borrows how good posts are put together, never their words. None of those posts are in this repo.
 
-| Who | What they keep doing |
-|---|---|
-| Naval | Mostly one sentence, often under 100 characters. Mirrored halves. Common words given a new meaning. Almost never explains. |
-| Dan Koe | Talks to "you". Names the symptom, then an unexpected cause. Usually 200 to 280 characters. Shrinks big efforts into small maths. His own tip: say the essence, and only add to it if the piece is long. |
-| Farza | "Today we're shipping", one thing that makes it different, then the demo. Very plain words between launches. |
-| levelsio | Strange things he noticed, told flat, with a picture. Real numbers, including the failures. |
-| Marc Lou | Receipts: money made, years taken, what failed. Short stacks and lists. |
-| Justin Welsh | Usually one sentence. A plain label, then something exact enough to picture. The pitch goes in the reply, not the post. |
-| Alex Hormozi | What everyone wants against what it costs. Blunt, spoken, sometimes unpolished. Reuses his best lines. |
-| Paul Graham | Something he saw or heard, then the general rule. Says "often" and "usually" when he isn't sure. |
-| Greg Isenberg | Recipes: the result, numbered steps, what comes out. |
+The voice has to be yours, which is why your own words beat everything else in the prompt.
 
-The long-form plan comes mainly from Koe's "How to fix your entire life in 1 day". By my rough count about three quarters of it changes how you see the problem, and a fifth is about 30 questions spread over a single day.
+## Help out
 
-These shapes are borrowed structure. The voice has to be yours, which is why your posts beat everything else in the prompt.
+Bug reports and "it didn't sound like me" reports are both welcome in [issues](https://github.com/deepakdm2004-ops/dont-mention-it/issues). To change something, read [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, read [SECURITY.md](SECURITY.md).
+
+If it helped, you can [buy me a chai](https://rzp.io/rzp/dontmentionit).
+
+## Licence
+
+[MIT](LICENSE). The font, Host Grotesk, is under the [SIL Open Font License](room/OFL.txt).

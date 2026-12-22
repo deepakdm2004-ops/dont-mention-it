@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>don't mention it</title>
+<meta name="description" content="your own ai, writing the way you do. free, and it runs on your computer.">
+<meta name="theme-color" content="#10110f">
+<link rel="icon" href="/framework/room/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/framework/room/host.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<header>
+  <h1 class="name">don't mention it</h1>
+  <button class="rule" id="rule" aria-label="house rules, press to pause"><b id="rule-n">rule 1</b> <span id="rule-t">you don't talk about this place.</span></button>
+</header>
+
+<main>
+  <p class="bubble aside" id="aside" aria-hidden="true" hidden></p>
+
+  <section class="bubble says" id="says" aria-label="your double says" hidden>
+    <p class="words" id="words" aria-hidden="true"></p>
+    <p class="sr" id="heard" role="status"></p>
+    <div class="acts" id="acts" hidden>
+      <a href="https://github.com/deepakdm2004-ops/dont-mention-it" target="_blank" rel="noopener">see it on github</a>
+      <button id="again">fight again</button>
+    </div>
+  </section>
+
+  <div class="till">
+    <div class="bar">
+      <p class="line" id="line">set up github.com/deepakdm2004-ops/dont-mention-it and start it</p>
+      <button class="go" id="copy">copy</button>
+    </div>
+    <p class="hint" id="hint" role="status">paste it in claude code or codex. your double opens on your computer and talks back</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <button id="what">what is this?</button>
+  <button id="other">no claude code?</button>
+  <button id="lights" aria-pressed="true">lights</button>
+</footer>
+
+<dialog class="slip" id="slip" aria-labelledby="slip-h">
+  <h2 id="slip-h">no claude code or codex?</h2>
+  <p class="way">copy the prompt and paste it in any ai chat. same double, no fight scene.</p>
+  <p class="way"><button type="button" class="pill" id="prompt">copy the prompt</button></p>
+  <button type="button" class="shut">got it</button>
+</dialog>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
