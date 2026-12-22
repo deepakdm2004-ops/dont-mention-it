@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+Privacy and safety. Please update.
+
+- Fixed: pressing "forget me" or "new talk" while it was writing could bring the deleted talk back.
+- Fixed: a damaged `talk.json` was treated as empty and written over. It's now left alone, and you can rescue what's readable.
+- Fixed: half an answer could be saved as a whole one when the AI failed or you closed the tab.
+- Fixed: Codex kept its own copy of every message in its history.
+- Fixed: one odd web address could stop the room.
+- Fixed: passwords made only of letters, and many other kinds of secret, weren't hidden in imported chats.
+- AI chats: choose the AI, the dates, the projects and the single chats. Nothing is ticked for you. `node chats.mjs` now needs a choice too.
+- "Take them out" removes imported chats without forgetting everything.
+- Several tabs stay in step, and an old tab can't write.
+- New: PRIVACY.md, and a check that stops private notes being committed.
+
 ## 1.0.0 (2026-12-23)
 
 First release.

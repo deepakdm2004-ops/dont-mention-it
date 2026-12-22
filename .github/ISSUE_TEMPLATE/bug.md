@@ -10,4 +10,4 @@ labels: bug
 
 **What did the terminal say?**
 
-Please don't paste anything from your `me/` folder. It's private.
+Please don't paste anything from your `me/` folder, your AI chats, or any key or password. Everyone can read this.

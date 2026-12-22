@@ -20,12 +20,22 @@ const make = (tag, className, textContent = '') => Object.assign(document.create
 const hint = text => ($('hint').textContent = text);
 const resting = () => hint(me.posts || me.chats ? 'only you and your ai can see this' : 'no old posts? fine. it learns from how you talk');
 const down = () => document.body.classList.contains('fresh') || scrollTo({ top: document.body.scrollHeight });
-let me = { posts: 0, chats: false, kept: [], talk: [] };
+let me = { posts: 0, chats: false, kept: [], talk: [], broken: [], seen: {} };
+const tabs = new BroadcastChannel('dmi'); // other tabs of this page, nothing leaves the browser
 
-async function call(path, text) {
-  const res = await fetch(path, text === undefined ? {} : { method: 'POST', body: JSON.stringify({ text }) }).catch(() => { throw new Error(DEAF); });
+// Every request says which talk it belongs to, so an old tab can't bring back something you deleted.
+const post = (path, body, signal) => fetch(path, { method: 'POST', signal, body: JSON.stringify({ ...body, seen: me.seen }) }).catch(() => { throw new Error(DEAF); });
+async function wrong({ error, code }) {
+  if (code !== 'STALE') return new Error(error);
+  const { life } = me.seen;
+  stop();
+  await catchUp();
+  return Object.assign(new Error(error), { stale: true, forgotten: life !== me.seen.life });
+}
+async function call(path, body) {
+  const res = body ? await post(path, body) : await fetch(path).catch(() => { throw new Error(DEAF); });
   const out = await res.json();
-  if (!res.ok) throw new Error(out.error);
+  if (!res.ok) throw await wrong(out);
   return out;
 }
 function know(next) {
@@ -34,6 +44,32 @@ function know(next) {
   $('chats').textContent = me.chats ? 'my ai chats (in)' : 'my ai chats';
   $('kept').textContent = me.kept.length ? `kept (${me.kept.length})` : 'kept';
 }
+
+// Another tab may have moved on, ended the talk or forgotten everything.
+let going = null; // the message being answered in this tab
+async function catchUp() {
+  const next = await call('/me').catch(() => null);
+  if (!next) return;
+  const forgotten = next.seen.life !== me.seen.life, ended = next.seen.talk !== me.seen.talk;
+  if (!ended && (going || (next.talk.length === me.talk.length && next.broken.length === me.broken.length))) return going || know(next);
+  if (forgotten) wipe();
+  if (ended) stop();
+  know(next);
+  draw();
+}
+function stop() { going?.abort(); going = null; }
+// Nothing private is left on the page, in its boxes or in its memory.
+function wipe() {
+  stop();
+  for (const box of document.querySelectorAll('textarea')) box.value = '';
+  for (const name of ['kept-list', 'chats-list', 'talk']) $(name).replaceChildren();
+  for (const slip of document.querySelectorAll('dialog[open]')) slip.close();
+  found = null;
+}
+tabs.onmessage = catchUp;
+addEventListener('focus', catchUp);
+document.addEventListener('visibilitychange', () => document.hidden || catchUp());
+addEventListener('pageshow', e => e.persisted && catchUp());
 
 // The answer is talk, sometimes with one post in a ```post block, then where it came from. It may still be arriving.
 function part(answer) {
@@ -55,26 +91,26 @@ function acts(list) {
 const mine = text => { document.body.classList.remove('fresh'); $('talk').append(make('p', 'mine', text)); };
 function its() {
   const box = make('div', 'its');
-  const [words, draft, from] = ['words', 'draft', 'from'].map(c => make('p', c));
-  box.append(words, draft, from);
+  const [words, big, from] = ['words', 'draft', 'from'].map(c => make('p', c));
+  box.append(words, big, from);
   $('talk').append(box);
   const show = text => {
     const now = part(text);
     words.textContent = now.words;
-    draft.textContent = now.draft;
+    big.textContent = now.draft;
     from.textContent = now.from;
-    draft.classList.toggle('long', now.draft.length > 280);
-    words.hidden = !now.words; draft.hidden = !now.draft; from.hidden = !now.from;
+    big.classList.toggle('long', now.draft.length > 280);
+    words.hidden = !now.words; big.hidden = !now.draft; from.hidden = !now.from;
     return now.draft;
   };
   const finish = text => {
-    const post = show(text);
-    if (post) box.append(acts([
+    const draft = show(text);
+    if (draft) box.append(acts([
       ['copy', async b => {
-        try { await navigator.clipboard.writeText(post); b.textContent = 'copied. say nothing'; } catch { b.textContent = "couldn't copy"; }
+        try { await navigator.clipboard.writeText(draft); b.textContent = 'copied. say nothing'; } catch { b.textContent = "couldn't copy"; }
         setTimeout(() => (b.textContent = 'copy'), 2200);
       }],
-      ['keep it', async b => { try { know(await call('/keep', post)); b.textContent = 'kept'; b.disabled = true; } catch (err) { hint(err.message); } }],
+      ['keep it', async b => { try { know(await call('/keep', { text: draft })); b.textContent = 'kept'; b.disabled = true; } catch (err) { hint(err.message); } }],
     ]));
   };
   return { box, show, finish };
@@ -104,35 +140,52 @@ async function send(text) {
   mine(text);
   down();
   let reply;
+  const turn = going = new AbortController();
   try {
-    const res = await fetch('/say', { method: 'POST', body: JSON.stringify({ text }) }).catch(() => { throw new Error(DEAF); });
-    if (!res.ok) throw new Error((await res.json()).error);
+    const res = await post('/say', { text, at: me.talk.length }, turn.signal);
+    if (!res.ok) throw await wrong(await res.json());
     let all = '';
     const words = new TextDecoder();
     for (const reader = res.body.getReader(); ;) {
       const { value, done } = await reader.read().catch(() => { throw new Error(DEAF); });
       if (done) break;
       all += words.decode(value, { stream: true });
-      const failed = /\n?\[error\] (.*)$/.exec(all);
-      if (failed) throw new Error(failed[1]);
+      if (going !== turn) break;
+      const failed = all.indexOf('\x1e');
+      if (failed >= 0) throw await wrong(JSON.parse(all.slice(failed + 1)));
       if (!reply) { settle(); $('talk').setAttribute('aria-busy', 'true'); reply = its(); }
       reply.show(all);
       down();
     }
-    reply.finish(all);
-    more();
+    if (going === turn) {
+      reply.finish(all);
+      more();
+      const next = await call('/me');
+      if (going === turn && next.seen.talk === me.seen.talk) know(next);
+      tabs.postMessage('said');
+    }
   } catch (err) {
+    if (going !== turn) { // ended or forgotten while it was writing. leave no trace
+      if (err.stale) { $('text').value = err.forgotten ? '' : typed || text; hint(err.message); }
+      return settled();
+    }
     // Nothing was saved, so put it back the way it was.
     while ($('talk').children.length > before) $('talk').lastElementChild.remove();
-    if (before === 1) document.body.classList.add('fresh');
+    if ($('talk').children.length === 1 && !me.talk.length) document.body.classList.add('fresh');
     $('text').value = typed || text;
     hint(err.message.toLowerCase());
+    if (/damaged/.test(err.message)) catchUp();
   }
-  $('talk').removeAttribute('aria-busy');
-  $('busy').hidden = true;
-  go.disabled = false;
+  if (going === turn) going = null;
+  settled();
   $('text').focus();
   down();
+}
+function settled() {
+  if (going) return; // a newer message is being answered
+  $('talk').removeAttribute('aria-busy');
+  $('busy').hidden = true;
+  document.querySelector('.go').disabled = false;
 }
 $('door').addEventListener('submit', e => { e.preventDefault(); const text = $('text').value.trim(); if (text) send(text); });
 $('text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('door').requestSubmit(); } });
@@ -142,7 +195,10 @@ function draw() {
   const hello = its();
   hello.show(HELLO);
   document.body.classList.toggle('fresh', !me.talk.length);
-  if (!me.talk.length) hello.box.append(acts(MOODS));
+  if (me.broken.length) {
+    its().show(`one of your files got damaged: ${me.broken.join(', ')}. i haven't touched it.\n\ni can save what's readable and keep the broken one next to it.`);
+    $('talk').lastElementChild.append(acts([['save what you can', async () => { try { know(await call('/rescue', {})); draw(); hint('done. the broken file is still in your me folder'); tabs.postMessage('rescued'); } catch (err) { hint(err.message); } }]]));
+  } else if (!me.talk.length) hello.box.append(acts(MOODS));
   for (const m of me.talk) m.who === 'me' ? mine(m.text) : its().finish(m.text);
   more();
   down();
@@ -165,7 +221,7 @@ $('grab').addEventListener('click', e => { e.preventDefault(); $('grab').textCon
 $('posts').addEventListener('click', () => $('posts-slip').showModal());
 $('posts-add').addEventListener('click', async () => {
   try {
-    know(await call('/posts', $('posts-text').value));
+    know(await call('/posts', { text: $('posts-text').value }));
     $('posts-text').value = '';
     $('posts-slip').close();
     hint(`got them. ${me.posts} in. now tell me what's going on`);
@@ -176,39 +232,105 @@ function arrive() {
   let bag;
   try { bag = JSON.parse(decodeURIComponent(location.hash.slice(7))); } catch {}
   history.replaceState(null, '', '/');
-  if (!bag?.posts?.length) return;
-  $('posts-text').value = bag.posts.map(p => p.text).join('\n\n---\n\n');
+  const words = Array.isArray(bag?.posts) ? bag.posts.map(p => p?.text).filter(t => typeof t === 'string') : [];
+  if (!words.length) return;
+  $('posts-text').value = words.join('\n\n---\n\n');
   $('posts-slip').showModal();
 }
 addEventListener('hashchange', arrive);
 
-// AI chats. Two steps: find, then the person reads and allows it.
+// AI chats. Three steps: say where to look, pick what to read, then read it and allow it.
 const NOTE = $('chats-note').textContent;
+const WHO = { claude: 'claude code', codex: 'codex' };
+let found = null; // what the last step turned up
+const where = () => ({
+  apps: [...document.querySelectorAll('[data-app][aria-pressed=true]')].map(b => b.dataset.app),
+  days: Number(document.querySelector('[data-days][aria-pressed=true]').dataset.days),
+});
+const many = (n, what) => `${n.toLocaleString('en')} ${what}${n === 1 ? '' : 's'}`;
+function step(name, note, button) {
+  $('chats-where').hidden = name !== 'where';
+  $('chats-list').hidden = name !== 'list';
+  $('chats-sheet').hidden = name !== 'read';
+  $('chats-drop').hidden = !(name === 'where' && me.chats);
+  $('chats-note').textContent = note;
+  $('chats-go').textContent = button;
+  $('chats-go').dataset.step = name;
+  $('chats-go').disabled = false;
+}
+const ticked = () => [...$('chats-list').querySelectorAll('.chat input:checked')];
+function tally() {
+  const n = ticked().reduce((sum, i) => sum + Number(i.dataset.n), 0);
+  $('chats-go').textContent = n ? `read ${many(n, 'message')}` : 'pick something';
+  $('chats-go').disabled = !n;
+}
+function row(className, title, side) {
+  const label = make('label', className), box = Object.assign(document.createElement('input'), { type: 'checkbox' });
+  label.append(box, make('span', '', title), make('small', '', side));
+  return { label, box };
+}
+// Nothing is ticked to begin with. Tick a project for all of it, then untick what you'd rather not.
+function choose(projects) {
+  $('chats-list').replaceChildren(...projects.flatMap(p => {
+    const top = row('', projects.some(o => o !== p && o.name === p.name) || where().apps.length > 1 ? `${p.name}, ${WHO[p.app]}` : p.name, many(p.chats.reduce((n, c) => n + c.messages, 0), 'message'));
+    const inside = document.createElement('div');
+    inside.hidden = true;
+    const rows = p.chats.map(c => {
+      const r = row('chat', c.start, c.when ? new Date(c.when).toLocaleDateString('en', { day: 'numeric', month: 'short' }) : '');
+      Object.assign(r.box.dataset, { id: c.id, n: c.messages });
+      r.box.addEventListener('change', () => { const on = rows.filter(x => x.box.checked).length; top.box.checked = on === rows.length; top.box.indeterminate = on > 0 && on < rows.length; tally(); });
+      return r;
+    });
+    inside.append(...rows.map(r => r.label));
+    top.box.addEventListener('change', () => { inside.hidden = false; for (const r of rows) r.box.checked = top.box.checked; tally(); });
+    return [top.label, inside];
+  }));
+}
+for (const b of document.querySelectorAll('[data-app]')) b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')));
+for (const b of document.querySelectorAll('[data-days]')) b.addEventListener('click', () => { for (const o of document.querySelectorAll('[data-days]')) o.setAttribute('aria-pressed', String(o === b)); });
 $('chats').addEventListener('click', () => {
-  $('chats-note').textContent = NOTE;
-  $('chats-sheet').hidden = true;
   $('chats-text').value = '';
-  $('chats-go').textContent = 'let me look';
+  step('where', me.chats ? "your chats are in. your ai reads them with every message. you can pick again, or take them out." : NOTE, 'let me look');
   $('chats-slip').showModal();
 });
+$('chats-slip').addEventListener('close', () => { $('chats-text').value = ''; $('chats-list').replaceChildren(); found = null; });
+$('chats-drop').addEventListener('click', async () => {
+  try { know(await call('/chats/drop', {})); $('chats-slip').close(); hint('gone. your ai still has what it already read'); } catch (err) { $('chats-note').textContent = err.message; }
+});
 $('chats-go').addEventListener('click', async () => {
-  const found = !$('chats-sheet').hidden;
+  const at = $('chats-go').dataset.step, open = () => $('chats-slip').open;
   $('chats-go').disabled = true;
   try {
-    if (found) {
-      know(await call('/chats/use', $('chats-text').value));
+    if (at === 'where') {
+      $('chats-go').textContent = 'looking';
+      const { projects } = await call('/chats/look', where());
+      if (!open()) return;
+      if (!projects.length) return step('where', "i didn't find anything you typed there. try further back.", 'look again');
+      step('list', 'only this page has seen these. tick what i can read.', '');
+      choose(projects);
+      tally();
+      $('chats-list').focus();
+    } else if (at === 'list') {
+      $('chats-go').textContent = 'reading';
+      const got = await call('/chats/find', { ...where(), ids: ticked().map(i => i.dataset.id) });
+      if (!open()) return;
+      found = got;
+      $('chats-text').value = got.text;
+      const left = got.older + got.long;
+      step('read', `found ${many(got.found, 'message')}, picked ${got.picked.toLocaleString('en')}${left ? `, left out ${left.toLocaleString('en')} that were too long or too many` : ''}. i hid ${many(got.hidden, 'private-looking thing')}, but i can miss some, and i don't hide names or stories. so read it and delete what you like.\n\nif you say yes, the text below goes to ${me.ai === 'codex' ? 'codex (openai)' : 'claude (anthropic)'} with every message you send me. nothing has gone yet.`, 'yes, use this');
+    } else {
+      know(await call('/chats/use', { text: $('chats-text').value, pass: found?.pass, yes: true }));
       $('chats-slip').close();
       hint("i'm in. ask me for a post you didn't know you had");
       $('text').value = "find me a post i didn't know i had";
       $('text').focus();
-    } else {
-      $('chats-text').value = (await call('/chats/find', '')).text;
-      $('chats-sheet').hidden = false;
-      $('chats-note').textContent = "this is what i found. i hid passwords, emails and links where i spotted them, but not names or private stories. delete anything you don't want your ai to read.";
-      $('chats-go').textContent = 'use this';
     }
-  } catch (err) { $('chats-note').textContent = err.message; }
-  $('chats-go').disabled = false;
+  } catch (err) {
+    $('chats-note').textContent = err.message;
+    $('chats-go').disabled = false;
+    if (at === 'where') $('chats-go').textContent = 'look again';
+    if (at === 'list') tally();
+  }
 });
 
 // Kept drafts, from here or from the terminal.
@@ -219,11 +341,18 @@ $('kept').addEventListener('click', async () => {
   $('kept-slip').showModal();
 });
 
-$('over').addEventListener('click', () => $('over-slip').showModal());
+$('over').addEventListener('click', () => { $('over-note').textContent = ''; $('over-slip').showModal(); });
 for (const [id, path] of [['over-talk', '/over'], ['over-all', '/forget']]) $(id).addEventListener('click', async () => {
-  try { know(await call(path, '')); } catch (err) { return hint(err.message); }
+  stop(); // stop listening before asking, so nothing late lands on the page
+  let next;
+  try { next = await call(path, {}); } catch (err) { $('over-note').textContent = err.message; return settled(); }
+  if (path === '/forget') wipe();
+  $('text').value = '';
   $('over-slip').close();
+  know(next);
   draw();
+  settled();
+  tabs.postMessage('over');
 });
 
 try { know(await call('/me')); draw(); } catch (err) { hint(err.message); }

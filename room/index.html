@@ -24,7 +24,7 @@
 
 <div class="desk">
   <form id="door">
-    <label><span class="sr">talk to your double</span><textarea id="text" rows="1" placeholder="say it" aria-describedby="hint"></textarea></label>
+    <label><span class="sr">talk to your double</span><textarea id="text" rows="1" placeholder="say it" autocomplete="off" aria-describedby="hint"></textarea></label>
     <button class="go">send</button>
   </form>
   <p class="hint" id="hint" role="status"></p>
@@ -39,17 +39,22 @@
 <dialog class="slip" id="posts-slip" aria-labelledby="posts-h">
   <h2 id="posts-h">my old posts</h2>
   <p class="way">paste your best ten, from x or linkedin. put --- on its own line between them. captions and messages work too.</p>
-  <label><span class="sr">your old posts</span><textarea id="posts-text" class="sheet" rows="7"></textarea></label>
+  <label><span class="sr">your old posts</span><textarea id="posts-text" class="sheet" rows="7" autocomplete="off"></textarea></label>
   <p class="way">on x, you can drag <a class="grab" id="grab" href="#">grab my posts</a> to your bookmarks bar, open <a href="https://x.com/profile" target="_blank" rel="noopener">your profile</a> and click it there.</p>
-  <p class="small">they're saved on this computer. your own ai reads them when it answers.</p>
+  <p class="small">they're saved on this computer, and go to your ai with every message.</p>
   <p class="row"><button type="button" class="pill" id="posts-add">add them</button> <button type="button" class="shut">not now</button></p>
 </dialog>
 
 <dialog class="slip" id="chats-slip" aria-labelledby="chats-h">
   <h2 id="chats-h">my ai chats</h2>
-  <p class="way" id="chats-note">you're more honest with an ai than you are in public. i can look through what you typed to claude code and codex on this computer, and find posts you never wrote.</p>
-  <label id="chats-sheet" hidden><span class="sr">what i found, edit it before i use it</span><textarea id="chats-text" class="sheet" rows="10" spellcheck="false"></textarea></label>
-  <p class="row"><button type="button" class="pill" id="chats-go">let me look</button> <button type="button" class="shut">no</button></p>
+  <p class="way" id="chats-note">you're more honest with an ai than you are in public. i can look through what you typed to claude code and codex on this computer, and find posts you never wrote. pick where i look.</p>
+  <div id="chats-where">
+    <p class="picks" role="group" aria-label="which ai"><button type="button" data-app="claude" aria-pressed="true">claude code</button><button type="button" data-app="codex" aria-pressed="true">codex</button></p>
+    <p class="picks" role="group" aria-label="how far back"><button type="button" data-days="7" aria-pressed="false">last 7 days</button><button type="button" data-days="30" aria-pressed="true">30</button><button type="button" data-days="90" aria-pressed="false">90</button><button type="button" data-days="0" aria-pressed="false">all of it</button></p>
+  </div>
+  <div id="chats-list" class="list" tabindex="-1" hidden></div>
+  <label id="chats-sheet" hidden><span class="sr">what i found, edit it before i use it</span><textarea id="chats-text" class="sheet" rows="10" spellcheck="false" autocomplete="off"></textarea></label>
+  <p class="row"><button type="button" class="pill" id="chats-go">let me look</button> <button type="button" class="shut">no</button> <button type="button" class="shut" id="chats-drop" hidden>take them out</button></p>
 </dialog>
 
 <dialog class="slip" id="kept-slip" aria-labelledby="kept-h">
@@ -60,8 +65,9 @@
 
 <dialog class="slip" id="over-slip" aria-labelledby="over-h">
   <h2 id="over-h">start over?</h2>
-  <p class="way">a new talk keeps your posts and the drafts you liked. forgetting deletes everything i know about you from this computer.</p>
-  <p class="row"><button type="button" class="pill" id="over-talk">new talk</button> <button type="button" class="shut" id="over-all">forget me</button> <button type="button" class="shut">never mind</button></p>
+  <p class="way">a new talk keeps your posts and the drafts you liked. forgetting deletes everything i saved about you here. your claude code and codex history stays, and so does anything your ai's company already has. <a href="https://github.com/deepakdm2004-ops/dont-mention-it/blob/main/PRIVACY.md" target="_blank" rel="noopener">more on that</a></p>
+  <p class="small" id="over-note" role="status"></p>
+  <p class="row"><button type="button" class="pill" id="over-talk" autofocus>new talk</button> <button type="button" class="shut" id="over-all">forget me</button> <button type="button" class="shut">never mind</button></p>
 </dialog>
 
 <script type="module" src="/room.js"></script>
