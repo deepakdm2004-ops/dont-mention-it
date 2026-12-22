@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- You can see who's talking: you're on the right as a fighter, your double is on the left as a pale copy of him.
+- You can see who's talking: you're on the right in blue, your double is on the left in a paler red. They spar while it writes.
+- Copy, keep it, shorter and the rest are proper buttons now.
 
 ## 1.1.0 (2026-12-23)
 
