@@ -55,7 +55,7 @@ Any of these, or none:
 - **Nothing.** It gets you talking and learns from how you answer.
 - **A rough draft.** It fixes it with your grammar and your vocabulary.
 - **Your old posts.** Your best ten is plenty.
-- **Your AI chats.** You're more honest there than in public. Press "my ai chats", pick which projects and how far back, read what it found, delete what you like, then decide if it can use it.
+- **One of your AI chats.** You're more honest there than in public. Press "my ai chat" and type the name of one that sounds like you. It opens that one and leaves the rest shut. You read it, delete what you like, then decide if it can use it.
 
 ## For founders
 
@@ -87,7 +87,7 @@ flowchart LR
 
 - Everything is saved in the `me/` folder here. Git ignores it. Don't upload it.
 - With every message, your talk, posts, kept drafts and allowed chats go to your own Claude (Anthropic) or Codex (OpenAI). So it isn't offline. They don't come to us, and there's no tracking.
-- AI chats are off until you choose which ones, read the text and say yes. Passwords, keys, emails and phone numbers are hidden when they're spotted. Some will be missed, so read it.
+- It never looks through your AI chats. You name one, it opens that one, you read the text and say yes. Passwords, keys, emails and phone numbers are hidden when they're spotted. Some will be missed, so read it.
 - "Start over", then "forget me", deletes what it saved. It can't delete what your AI's company already received.
 
 The whole story, with the limits: [PRIVACY.md](PRIVACY.md).

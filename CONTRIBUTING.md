@@ -27,7 +27,7 @@ There is nothing to install. Please keep it that way: no dependencies.
 | `start.mjs` | The local server between the page and your AI |
 | `room/` | The writing page |
 | `store.mjs` | Saves and deletes everything in `me/` |
-| `chats.mjs` | Finds what you typed to Claude Code and Codex |
+| `chats.mjs` | Opens the one AI chat someone names |
 | `hide.mjs` | Hides secrets in imported chats. Add an example to `test/hide.test.js` with any change. |
 | `scripts/` | The check for private things in commits |
 | `site/` | The public website |

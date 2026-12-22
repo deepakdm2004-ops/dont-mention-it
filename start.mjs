@@ -8,7 +8,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { APPS, gather, look } from './chats.mjs';
+import { findChats, openChats } from './chats.mjs';
 import { openStore } from './store.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -90,12 +90,8 @@ function ask(input, each, stop) {
 
 let now = null;           // the answer being written, if there is one
 const shown = new Map();  // previews someone has been shown, by number. only a number and whose life it was
+let offered = [];          // the chats that matched the last name someone typed
 const halt = () => { now?.kill(); now = null; };
-const wants = ({ apps, days }) => {
-  if (!Array.isArray(apps) || !apps.length || !apps.every(a => APPS.includes(a))) throw new Error('pick claude code, codex or both.');
-  if (![7, 30, 90, 0].includes(days)) throw new Error('pick how far back to look.');
-  return { apps, days: days || Infinity };
-};
 
 const actions = {
   async '/say'({ text, seen, at }, res) {
@@ -120,17 +116,18 @@ const actions = {
   },
   '/posts': ({ text, seen }) => store.add(seen, 'posts.md', text),
   '/keep': ({ text, seen }) => store.add(seen, 'kept.md', text),
-  // Three steps: look at what's there, choose, then read it and say yes. Nothing is saved or shared before the yes.
-  async '/chats/look'({ seen, ...body }) {
-    const projects = await look(wants(body));
-    store.check(seen);
-    return { projects };
+  // They name a chat and only that one is opened. Then they read it and say yes. Nothing is saved or shared before the yes.
+  '/chats/look'({ text }) {
+    if (text.trim().length < 3 || text.length > 300) throw new Error('type a bit more of its name.');
+    offered = findChats(text);
+    return { chats: offered.slice(0, 20).map(({ id, app, name }) => ({ id, app, name })) };
   },
-  async '/chats/find'({ seen, ids, ...body }) {
-    if (!Array.isArray(ids) || !ids.length || !ids.every(i => typeof i === 'string')) throw new Error('pick at least one.');
-    const got = await gather({ ...wants(body), ids });
+  async '/chats/find'({ seen, ids }) {
+    const chats = offered.filter(c => Array.isArray(ids) && ids.includes(c.id)); // only ones that were just named
+    if (!chats.length) throw new Error('tell me which chat first.');
+    const got = await openChats(chats);
     store.check(seen);
-    if (!got.picked) throw new Error("there's nothing in those to read.");
+    if (!got.picked) throw new Error("there's nothing long enough to learn from in that one. try another.");
     const pass = randomBytes(8).toString('hex');
     shown.set(pass, seen.life);
     return { ...got, pass };
@@ -146,12 +143,13 @@ const actions = {
   '/forget'() {
     halt();
     shown.clear();
+    offered = [];
     store.forget();
     rmSync(join(HERE, 'my-chats.md'), { force: true });
     sweepPreviews();
   },
 };
-const NO_TEXT = ['/chats/look', '/chats/find', '/chats/drop', '/rescue', '/over', '/forget'];
+const NO_TEXT = ['/chats/find', '/chats/drop', '/rescue', '/over', '/forget'];
 const ALWAYS = ['/rescue', '/over', '/forget']; // these work even from a page that's out of date
 function state() {
   const broken = store.broken();

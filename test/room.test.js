@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { codexTyped, history, room, temp, typed, until, wait } from './help.js';
@@ -212,25 +212,24 @@ test('nothing is cached, and it only listens on this computer', async () => {
   assert.match(readFileSync('start.mjs', 'utf8'), /server\.listen\(PORT, '127\.0\.0\.1'/);
 });
 
-// Importing chats.
+// Importing a chat.
 const words = 'honestly i think most landing pages are written to impress other founders';
 function chatty() {
   const home = temp('home');
-  history(home, 'claude', 'shop', 'one', [typed(`${words} and my password is sunshine`)]);
-  history(home, 'claude', 'client', 'two', [typed('the client secretly wants a bigger logo and i will never tell them no')]);
-  history(home, 'codex', 'app', 'three', [codexTyped('codex also heard me complain about slow kitchens all week long')]);
+  history(home, 'claude', 'shop', 'one', [typed(`${words} and my password is sunshine`)], 'Fix the shop page');
+  history(home, 'claude', 'client', 'two', [typed('the client secretly wants a bigger logo and i will never tell them no')], 'Client logo sizes');
+  history(home, 'codex', 'app', '0000-three', [codexTyped('codex also heard me complain about slow kitchens all week long')], 'Kitchen timer');
   return home;
 }
-test('chats: nothing is saved or shared until you say yes', async () => {
+test('chat: only the one they name is opened, and nothing is saved or shared until they say yes', async () => {
   const home = chatty(), r = await open({ home });
-  const { projects } = await (await r.post('/chats/look', { apps: ['claude', 'codex'], days: 30 })).json();
-  assert.deepEqual(projects.map(p => p.name).sort(), ['app', 'client', 'shop']);
-  assert.ok(!JSON.stringify(projects).includes('sunshine'));
-  assert.equal(r.everything(), '');
-  const ids = projects.find(p => p.name === 'shop').chats.map(c => c.id);
-  const got = await (await r.post('/chats/find', { apps: ['claude', 'codex'], days: 30, ids })).json();
+  const { chats } = await (await r.post('/chats/look', { text: 'fix the SHOP page' })).json();
+  assert.deepEqual(chats.map(c => [c.name, c.app]), [['Fix the shop page', 'claude']], 'other names are not even mentioned');
+  chmodSync(join(home, '.claude/projects/client/two.jsonl'), 0o000); // the others can't be opened now, and don't need to be
+  chmodSync(join(home, '.codex/sessions/2026/rollout-2026-12-01T10-00-00-0000-three.jsonl'), 0o000);
+  const got = await (await r.post('/chats/find', { ids: [chats[0].id] })).json();
   assert.ok(got.text.includes('impress other founders') && !/sunshine|bigger logo|slow kitchens/.test(got.text));
-  assert.deepEqual([got.found, got.picked, got.hidden], [3, 1, 1]);
+  assert.deepEqual([got.picked, got.hidden], [1, 1]);
   assert.equal(r.everything(), '');
   assert.deepEqual(readdirSync(r.tmp), [], 'the preview is never written to a file');
   assert.ok(!(await r.say('before yes')).includes('impress other founders'));
@@ -242,23 +241,25 @@ test('chats: nothing is saved or shared until you say yes', async () => {
   await r.post('/chats/drop');
   assert.equal((await r.state()).chats, false);
 });
-test('chats: a preview from before a forget cannot be used after it, and your real history is not touched', async () => {
+test('chat: a chat that was not named cannot be opened', async () => {
+  const home = chatty(), r = await open({ home });
+  const [other] = (await (await r.post('/chats/look', { text: 'client logo' })).json()).chats;
+  await r.post('/chats/look', { text: 'fix the shop page' });
+  assert.equal((await r.post('/chats/find', { ids: [other.id] })).status, 400);
+  for (const ids of [undefined, [], ['nope'], 'x']) assert.equal((await r.post('/chats/find', { ids })).status, 400);
+  assert.deepEqual(await (await r.post('/chats/look', { text: 'bigger logo' })).json(), { chats: [] }, 'words inside a chat are not searched');
+  for (const text of ['', 'a', 'x'.repeat(301)]) assert.equal((await r.post('/chats/look', { text })).status, 400);
+});
+test('chat: a preview from before a forget cannot be used after it, and your real history is not touched', async () => {
   const home = chatty(), r = await open({ home });
   const file = join(home, '.claude/projects/shop/one.jsonl'), original = readFileSync(file, 'utf8');
-  const want = { apps: ['claude'], days: 0 };
-  const { projects } = await (await r.post('/chats/look', want)).json();
-  const got = await (await r.post('/chats/find', { ...want, ids: projects.flatMap(p => p.chats.map(c => c.id)) })).json();
+  const { chats } = await (await r.post('/chats/look', { text: 'fix the shop page' })).json();
+  const got = await (await r.post('/chats/find', { ids: [chats[0].id] })).json();
   await r.post('/forget');
   assert.equal((await r.post('/chats/use', { text: got.text, pass: got.pass, yes: true })).status, 400);
+  assert.equal((await r.post('/chats/find', { ids: [chats[0].id] })).status, 400);
   assert.equal(r.everything(), '');
   assert.equal(readFileSync(file, 'utf8'), original);
-});
-test('chats: bad choices are refused, and no chats is not an error', async () => {
-  const r = await open();
-  for (const body of [{}, { apps: [], days: 7 }, { apps: ['other'], days: 7 }, { apps: ['claude'], days: 5 }, { apps: ['claude'] }]) assert.equal((await r.post('/chats/look', body)).status, 400);
-  assert.equal((await r.post('/chats/find', { apps: ['claude'], days: 7, ids: [] })).status, 400);
-  assert.equal((await r.post('/chats/find', { apps: ['claude'], days: 7, ids: ['nope'] })).status, 400);
-  assert.deepEqual(await (await r.post('/chats/look', { apps: ['claude', 'codex'], days: 7 })).json(), { projects: [] });
 });
 
 test('previews left behind by the first version are cleaned up, other folders are not', async () => {
