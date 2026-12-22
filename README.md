@@ -19,7 +19,7 @@ It answers with your voice card first. Correct that before you ask for posts. Ev
 
 ## What it's based on
 
-This comes from reading over 700 public posts by ten people, and three long articles, and noting how they are built. None of their posts are in this repo, and it isn't connected to or endorsed by any of them.
+This comes from reading over 600 public posts by nine writers, and three long articles, and noting how they are built. None of their posts are in this repo, and it isn't connected to or endorsed by any of them.
 
 | Who | What they keep doing |
 |---|---|
@@ -32,7 +32,6 @@ This comes from reading over 700 public posts by ten people, and three long arti
 | Alex Hormozi | What everyone wants against what it costs. Blunt, spoken, sometimes unpolished. Reuses his best lines. |
 | Paul Graham | Something he saw or heard, then the general rule. Says "often" and "usually" when he isn't sure. |
 | Greg Isenberg | Recipes: the result, numbered steps, what comes out. |
-| whydeepak | Lowercase, one event per line, a turn near the end. Real places and people. |
 
 The long-form plan comes mainly from Koe's "How to fix your entire life in 1 day". By my rough count about three quarters of it changes how you see the problem, and a fifth is about 30 questions spread over a single day.
 
