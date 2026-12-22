@@ -41,7 +41,7 @@ async function call(path, body) {
 function know(next) {
   me = next;
   $('posts').textContent = me.posts ? `my old posts (${me.posts})` : 'my old posts';
-  $('chats').textContent = me.chats ? 'my ai chats (in)' : 'my ai chats';
+  $('chats').textContent = me.chats ? 'my ai chat (in)' : 'my ai chat';
   $('kept').textContent = me.kept.length ? `kept (${me.kept.length})` : 'kept';
 }
 
@@ -61,7 +61,7 @@ function stop() { going?.abort(); going = null; }
 // Nothing private is left on the page, in its boxes or in its memory.
 function wipe() {
   stop();
-  for (const box of document.querySelectorAll('textarea')) box.value = '';
+  for (const box of document.querySelectorAll('textarea, #chats-name')) box.value = '';
   for (const name of ['kept-list', 'chats-list', 'talk']) $(name).replaceChildren();
   for (const slip of document.querySelectorAll('dialog[open]')) slip.close();
   found = null;
@@ -239,14 +239,10 @@ function arrive() {
 }
 addEventListener('hashchange', arrive);
 
-// AI chats. Three steps: say where to look, pick what to read, then read it and allow it.
+// AI chats. They name one, only that one is opened, then they read it and allow it.
 const NOTE = $('chats-note').textContent;
 const WHO = { claude: 'claude code', codex: 'codex' };
-let found = null; // what the last step turned up
-const where = () => ({
-  apps: [...document.querySelectorAll('[data-app][aria-pressed=true]')].map(b => b.dataset.app),
-  days: Number(document.querySelector('[data-days][aria-pressed=true]').dataset.days),
-});
+let found = null; // the text they were shown
 const many = (n, what) => `${n.toLocaleString('en')} ${what}${n === 1 ? '' : 's'}`;
 function step(name, note, button) {
   $('chats-where').hidden = name !== 'where';
@@ -258,67 +254,47 @@ function step(name, note, button) {
   $('chats-go').dataset.step = name;
   $('chats-go').disabled = false;
 }
-const ticked = () => [...$('chats-list').querySelectorAll('.chat input:checked')];
-function tally() {
-  const n = ticked().reduce((sum, i) => sum + Number(i.dataset.n), 0);
-  $('chats-go').textContent = n ? `read ${many(n, 'message')}` : 'pick something';
-  $('chats-go').disabled = !n;
+const ticked = () => [...$('chats-list').querySelectorAll('input:checked')].map(i => i.value);
+async function read(chats) {
+  const ids = chats.map(c => c.id);
+  $('chats-go').textContent = 'opening';
+  const got = await call('/chats/find', { ids });
+  if (!$('chats-slip').open) return;
+  found = got;
+  $('chats-text').value = got.text;
+  step('read', `i opened ${chats.map(c => `"${c.name}"`).join(' and ')} and nothing else, and took ${many(got.picked, 'message')} you typed${got.left ? `, leaving out ${got.left.toLocaleString('en')} for length` : ''}. i hid ${many(got.hidden, 'private-looking thing')}, but i can miss some, and i don't hide names or stories. so read it and delete what you like.\n\nif you say yes, the text below goes to ${me.ai === 'codex' ? 'codex (openai)' : 'claude (anthropic)'} with every message you send me. nothing has gone yet.`, 'yes, use this');
 }
-function row(className, title, side) {
-  const label = make('label', className), box = Object.assign(document.createElement('input'), { type: 'checkbox' });
-  label.append(box, make('span', '', title), make('small', '', side));
-  return { label, box };
-}
-// Nothing is ticked to begin with. Tick a project for all of it, then untick what you'd rather not.
-function choose(projects) {
-  $('chats-list').replaceChildren(...projects.flatMap(p => {
-    const top = row('', projects.some(o => o !== p && o.name === p.name) || where().apps.length > 1 ? `${p.name}, ${WHO[p.app]}` : p.name, many(p.chats.reduce((n, c) => n + c.messages, 0), 'message'));
-    const inside = document.createElement('div');
-    inside.hidden = true;
-    const rows = p.chats.map(c => {
-      const r = row('chat', c.start, c.when ? new Date(c.when).toLocaleDateString('en', { day: 'numeric', month: 'short' }) : '');
-      Object.assign(r.box.dataset, { id: c.id, n: c.messages });
-      r.box.addEventListener('change', () => { const on = rows.filter(x => x.box.checked).length; top.box.checked = on === rows.length; top.box.indeterminate = on > 0 && on < rows.length; tally(); });
-      return r;
-    });
-    inside.append(...rows.map(r => r.label));
-    top.box.addEventListener('change', () => { inside.hidden = false; for (const r of rows) r.box.checked = top.box.checked; tally(); });
-    return [top.label, inside];
-  }));
-}
-for (const b of document.querySelectorAll('[data-app]')) b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')));
-for (const b of document.querySelectorAll('[data-days]')) b.addEventListener('click', () => { for (const o of document.querySelectorAll('[data-days]')) o.setAttribute('aria-pressed', String(o === b)); });
 $('chats').addEventListener('click', () => {
-  $('chats-text').value = '';
-  step('where', me.chats ? "your chats are in. your ai reads them with every message. you can pick again, or take them out." : NOTE, 'let me look');
+  $('chats-name').value = $('chats-text').value = '';
+  step('where', me.chats ? 'a chat is in. your ai reads it with every message. you can name another one instead, or take it out.' : NOTE, 'find it');
   $('chats-slip').showModal();
+  $('chats-name').focus();
 });
-$('chats-slip').addEventListener('close', () => { $('chats-text').value = ''; $('chats-list').replaceChildren(); found = null; });
+$('chats-slip').addEventListener('close', () => { $('chats-name').value = $('chats-text').value = ''; $('chats-list').replaceChildren(); found = null; });
+$('chats-name').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('chats-go').click(); } });
 $('chats-drop').addEventListener('click', async () => {
   try { know(await call('/chats/drop', {})); $('chats-slip').close(); hint('gone. your ai still has what it already read'); } catch (err) { $('chats-note').textContent = err.message; }
 });
 $('chats-go').addEventListener('click', async () => {
-  const at = $('chats-go').dataset.step, open = () => $('chats-slip').open;
+  const at = $('chats-go').dataset.step;
   $('chats-go').disabled = true;
   try {
     if (at === 'where') {
-      $('chats-go').textContent = 'looking';
-      const { projects } = await call('/chats/look', where());
-      if (!open()) return;
-      if (!projects.length) return step('where', "i didn't find anything you typed there. try further back.", 'look again');
-      step('list', 'only this page has seen these. tick what i can read.', '');
-      choose(projects);
-      tally();
+      const { chats } = await call('/chats/look', { text: $('chats-name').value });
+      if (!$('chats-slip').open) return;
+      if (!chats.length) return step('where', "i can't find a chat with that name. i only looked at names, i didn't open any. in claude code you can name one with /rename.", 'find it');
+      if (chats.length === 1) return await read(chats);
+      step('list', 'a few chats match. i only looked at their names. tick the one you mean.', 'open it');
+      $('chats-list').replaceChildren(...chats.map(c => {
+        const label = document.createElement('label'), box = Object.assign(document.createElement('input'), { type: 'checkbox', value: c.id });
+        box.addEventListener('change', () => ($('chats-go').disabled = !ticked().length));
+        label.append(box, make('span', '', c.name), make('small', '', WHO[c.app]));
+        return label;
+      }));
+      $('chats-go').disabled = true;
       $('chats-list').focus();
-    } else if (at === 'list') {
-      $('chats-go').textContent = 'reading';
-      const got = await call('/chats/find', { ...where(), ids: ticked().map(i => i.dataset.id) });
-      if (!open()) return;
-      found = got;
-      $('chats-text').value = got.text;
-      const left = got.older + got.long;
-      step('read', `found ${many(got.found, 'message')}, picked ${got.picked.toLocaleString('en')}${left ? `, left out ${left.toLocaleString('en')} that were too long or too many` : ''}. i hid ${many(got.hidden, 'private-looking thing')}, but i can miss some, and i don't hide names or stories. so read it and delete what you like.\n\nif you say yes, the text below goes to ${me.ai === 'codex' ? 'codex (openai)' : 'claude (anthropic)'} with every message you send me. nothing has gone yet.`, 'yes, use this');
-    } else {
+    } else if (at === 'list') await read(ticked().map(id => ({ id, name: $('chats-list').querySelector(`input[value="${id}"]`).nextElementSibling.textContent })));
+    else {
       know(await call('/chats/use', { text: $('chats-text').value, pass: found?.pass, yes: true }));
       $('chats-slip').close();
       hint("i'm in. ask me for a post you didn't know you had");
@@ -327,9 +303,8 @@ $('chats-go').addEventListener('click', async () => {
     }
   } catch (err) {
     $('chats-note').textContent = err.message;
+    $('chats-go').textContent = { where: 'find it', list: 'open it', read: 'yes, use this' }[at];
     $('chats-go').disabled = false;
-    if (at === 'where') $('chats-go').textContent = 'look again';
-    if (at === 'list') tally();
   }
 });
 

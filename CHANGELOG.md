@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-23)
 
 Privacy and safety. Please update.
 
@@ -10,8 +10,8 @@ Privacy and safety. Please update.
 - Fixed: Codex kept its own copy of every message in its history.
 - Fixed: one odd web address could stop the room.
 - Fixed: passwords made only of letters, and many other kinds of secret, weren't hidden in imported chats.
-- AI chats: choose the AI, the dates, the projects and the single chats. Nothing is ticked for you. `node chats.mjs` now needs a choice too.
-- "Take them out" removes imported chats without forgetting everything.
+- AI chats: it no longer looks through your history. You name one chat and it opens only that one. `node chats.mjs` needs a name too.
+- "Take it out" removes an imported chat without forgetting everything.
 - Several tabs stay in step, and an old tab can't write.
 - New: PRIVACY.md, and a check that stops private notes being committed.
 

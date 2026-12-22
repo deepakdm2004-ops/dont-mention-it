@@ -12,7 +12,7 @@ Everything is in the `me/` folder, inside the folder you downloaded:
 |---|---|
 | `talk.json` | Your talk on the page |
 | `posts.md` | Old posts you added |
-| `chats.md` | AI chats you read and allowed |
+| `chats.md` | An AI chat you read and allowed |
 | `kept.md` | Drafts you kept |
 | `voice.md` | Notes on how you talk, if you use it from the terminal |
 | `era.json` | Two random numbers, so old tabs can't bring back deleted words |
@@ -29,7 +29,7 @@ Nothing goes until you press send or pick something for it to do. Then these go 
 - the writing prompt
 - your message and the recent part of your talk
 - your old posts, kept drafts and voice notes
-- your AI chats, only if you allowed them
+- the AI chat you allowed, if there is one
 
 Claude Code and Codex add some details of their own, such as your system version and the name of the empty folder they run in. They may also send your account details, as they do whenever you use them.
 
@@ -39,15 +39,15 @@ What happens after that is up to your AI account and its settings: [Anthropic's 
 
 ## Your AI chats
 
-Off until you ask. When you do:
+Off until you ask, and one chat at a time. We don't look through your history.
 
-1. You pick Claude Code, Codex or both, and how far back.
-2. It reads those history files on your computer and lists the projects. Nothing is ticked.
-3. You tick projects or single chats.
-4. You see the exact text, with secrets hidden where it spotted them. Edit it.
+1. You type the name of a Claude Code or Codex chat.
+2. It looks at chat names on your computer to find that one. For Codex, that's a list of names. Claude Code keeps the name near the end of each chat's file, so it reads that last bit, uses the name and drops the rest.
+3. It opens the chat you named, and no other. If a few share the name, you pick.
+4. You see the exact text of what you typed in it, with secrets hidden where it spotted them. Edit it.
 5. Only "yes, use this" saves it. It goes to your AI with your next message.
 
-"My ai chats", then "take them out", removes them again.
+"My ai chat", then "take it out", removes it again.
 
 **The hiding is a net, not a guarantee.** It looks for passwords, keys, tokens, connection strings, cookies, emails, phone numbers, bank and card numbers, some ID numbers, links and file paths. It will miss some, mostly:
 

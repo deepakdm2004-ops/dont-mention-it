@@ -1,6 +1,6 @@
 // A room to test in: its own home folder, its own notes, and a made-up AI. Never touches real chats or a real account.
 import { spawn } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -66,11 +66,13 @@ export async function room({ me = temp('me'), home = temp('home'), ai = ['claude
 export const day = n => new Date(Date.now() - n * 864e5).toISOString();
 export const typed = (content, more = {}) => ({ type: 'user', timestamp: day(1), origin: { kind: 'human' }, message: { content }, ...more });
 export const codexTyped = (text, when = day(1)) => ({ type: 'response_item', timestamp: when, payload: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } });
-export function history(home, app, project, name, rows) {
+export function history(home, app, project, name, rows, title) {
   const dir = join(home, app === 'claude' ? `.claude/projects/${project}` : '.codex/sessions/2026');
+  if (title && app === 'claude') rows = [...rows, { type: 'ai-title', sessionId: name, aiTitle: title }];
+  if (title && app === 'codex') { mkdirSync(join(home, '.codex'), { recursive: true }); appendFileSync(join(home, '.codex/session_index.jsonl'), `${JSON.stringify({ id: name, thread_name: title, updated_at: day(1) })}\n`); }
   mkdirSync(dir, { recursive: true });
-  const file = join(dir, `${name}.jsonl`);
-  const list = app === 'claude' ? rows.map(r => ({ cwd: `/work/${project}`, ...r })) : [{ type: 'session_meta', timestamp: day(1), payload: { cwd: `/work/${project}` } }, ...rows];
+  const file = join(dir, `${app === 'codex' ? 'rollout-2026-12-01T10-00-00-' : ''}${name}.jsonl`);
+  const list = app === 'claude' ? rows.map(r => r.aiTitle || r.customTitle ? r : { cwd: `/work/${project}`, ...r }) : [{ type: 'session_meta', timestamp: day(1), payload: { cwd: `/work/${project}` } }, ...rows];
   writeFileSync(file, list.map(r => typeof r === 'string' ? r : JSON.stringify(r)).join('\n') + '\nnot json\nnull\n');
   return file;
 }

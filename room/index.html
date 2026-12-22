@@ -30,7 +30,7 @@
   <p class="hint" id="hint" role="status"></p>
   <footer>
     <button id="posts">my old posts</button>
-    <button id="chats">my ai chats</button>
+    <button id="chats">my ai chat</button>
     <button id="over">start over</button>
     <p class="coffee">to support this, <a id="coffee" target="_blank" rel="noopener">buy me a chai</a></p>
   </footer>
@@ -46,15 +46,15 @@
 </dialog>
 
 <dialog class="slip" id="chats-slip" aria-labelledby="chats-h">
-  <h2 id="chats-h">my ai chats</h2>
-  <p class="way" id="chats-note">you're more honest with an ai than you are in public. i can look through what you typed to claude code and codex on this computer, and find posts you never wrote. pick where i look.</p>
+  <h2 id="chats-h">my ai chat</h2>
+  <p class="way" id="chats-note">you're more honest with an ai than you are in public. name one claude code or codex chat that sounds like you, and i'll open that one. the rest stay shut.</p>
   <div id="chats-where">
-    <p class="picks" role="group" aria-label="which ai"><button type="button" data-app="claude" aria-pressed="true">claude code</button><button type="button" data-app="codex" aria-pressed="true">codex</button></p>
-    <p class="picks" role="group" aria-label="how far back"><button type="button" data-days="7" aria-pressed="false">last 7 days</button><button type="button" data-days="30" aria-pressed="true">30</button><button type="button" data-days="90" aria-pressed="false">90</button><button type="button" data-days="0" aria-pressed="false">all of it</button></p>
+    <label><span class="sr">the chat's name</span><input id="chats-name" class="sheet" type="text" maxlength="300" placeholder="the chat's name" autocomplete="off"></label>
+    <p class="small">it's the name in your list of chats. in claude code, type /resume to see them.</p>
   </div>
   <div id="chats-list" class="list" tabindex="-1" hidden></div>
   <label id="chats-sheet" hidden><span class="sr">what i found, edit it before i use it</span><textarea id="chats-text" class="sheet" rows="10" spellcheck="false" autocomplete="off"></textarea></label>
-  <p class="row"><button type="button" class="pill" id="chats-go">let me look</button> <button type="button" class="shut">no</button> <button type="button" class="shut" id="chats-drop" hidden>take them out</button></p>
+  <p class="row"><button type="button" class="pill" id="chats-go">find it</button> <button type="button" class="shut">no</button> <button type="button" class="shut" id="chats-drop" hidden>take it out</button></p>
 </dialog>
 
 <dialog class="slip" id="kept-slip" aria-labelledby="kept-h">

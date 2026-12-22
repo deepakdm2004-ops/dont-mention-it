@@ -78,16 +78,11 @@ footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.35rem; ma
 .slip .shut { font-weight: 550; }
 .slip .keep { padding: 1rem 0; border-bottom: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* Choosing what it can read. */
-.picks { display: flex; flex-wrap: wrap; gap: 0 1.35rem; margin-top: 0.4rem; }
-.picks + .picks { margin-top: 0; }
-.picks button { color: var(--ink-2); }
-.picks [aria-pressed=true] { color: var(--ink); font-weight: 550; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+/* When a few chats share a name. */
 .list { max-height: 38svh; margin-top: 0.9rem; overflow: auto; border-block: 1px solid var(--line); outline: 0; }
 .list label { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.3rem 0.25rem; cursor: pointer; }
 .list label span { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
 .list label small { flex: none; color: var(--ink-2); font-size: 0.875rem; }
-.list .chat { padding-left: 2.1rem; font-size: 0.9375rem; }
 .list input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--red); }
 
 @media (max-width: 34rem) { .coffee { margin-left: 0; } }
