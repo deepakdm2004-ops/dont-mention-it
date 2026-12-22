@@ -18,7 +18,7 @@ chmodSync(join(bin, 'claude'), 0o755);
 
 const port = 4900 + (process.pid % 90);
 const me = mkdtempSync(join(tmpdir(), 'me-'));
-const home = `http://localhost:${port}`;
+const home = `http://127.0.0.1:${port}`;
 const child = spawn('node', [resolve('start.mjs')], { env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, PORT: port, DMI_ME: me, DMI_QUIET: '1' } });
 await new Promise(r => child.stdout.once('data', r));
 test.after(() => child.kill());
