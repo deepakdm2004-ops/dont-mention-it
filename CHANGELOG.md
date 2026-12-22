@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- You can see who's talking: you're on the right as a fighter, your double is on the left as a pale copy of him.
+
 ## 1.1.0 (2026-12-23)
 
 Privacy and safety. Please update.

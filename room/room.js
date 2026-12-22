@@ -88,11 +88,23 @@ function acts(list) {
   }));
   return row;
 }
-const mine = text => { document.body.classList.remove('fresh'); $('talk').append(make('p', 'mine', text)); };
+// Who's talking: you on the right, your double on the left, facing each other.
+function who(name) {
+  const line = make('p', 'who');
+  line.innerHTML = '<svg aria-hidden="true"><use href="#fighter"/></svg>';
+  line.append(make('span', '', name));
+  return line;
+}
+function mine(text) {
+  document.body.classList.remove('fresh');
+  const box = make('div', 'mine');
+  box.append(who('you'), make('p', 'said', text));
+  $('talk').append(box);
+}
 function its() {
   const box = make('div', 'its');
   const [words, big, from] = ['words', 'draft', 'from'].map(c => make('p', c));
-  box.append(words, big, from);
+  box.append(who('your double'), words, big, from);
   $('talk').append(box);
   const show = text => {
     const now = part(text);
