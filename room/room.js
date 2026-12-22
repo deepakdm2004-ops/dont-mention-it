@@ -88,11 +88,23 @@ function acts(list) {
   }));
   return row;
 }
-const mine = text => { document.body.classList.remove('fresh'); $('talk').append(make('p', 'mine', text)); };
+// Who's talking: you on the right, your double on the left, facing each other.
+const fighter = corner => { const f = $('fighter').content.firstElementChild.cloneNode(true); f.classList.add('fighter', corner); return f; };
+function who(name, corner) {
+  const line = make('p', 'who');
+  line.append(fighter(corner), make('span', '', name));
+  return line;
+}
+function mine(text) {
+  document.body.classList.remove('fresh');
+  const box = make('div', 'mine');
+  box.append(who('you', 'you'), make('p', 'said', text));
+  $('talk').append(box);
+}
 function its() {
   const box = make('div', 'its');
   const [words, big, from] = ['words', 'draft', 'from'].map(c => make('p', c));
-  box.append(words, big, from);
+  box.append(who('your double', 'double'), words, big, from);
   $('talk').append(box);
   const show = text => {
     const now = part(text);
@@ -105,13 +117,16 @@ function its() {
   };
   const finish = text => {
     const draft = show(text);
-    if (draft) box.append(acts([
+    if (!draft) return;
+    const row = acts([
       ['copy', async b => {
         try { await navigator.clipboard.writeText(draft); b.textContent = 'copied. say nothing'; } catch { b.textContent = "couldn't copy"; }
         setTimeout(() => (b.textContent = 'copy'), 2200);
       }],
       ['keep it', async b => { try { know(await call('/keep', { text: draft })); b.textContent = 'kept'; b.disabled = true; } catch (err) { hint(err.message); } }],
-    ]));
+    ]);
+    row.firstElementChild.className = 'copy';
+    box.append(row);
   };
   return { box, show, finish };
 }
@@ -138,6 +153,7 @@ async function send(text) {
   hint('');
   const before = $('talk').children.length;
   mine(text);
+  $('talk').lastElementChild.classList.add('new');
   down();
   let reply;
   const turn = going = new AbortController();
@@ -153,7 +169,7 @@ async function send(text) {
       if (going !== turn) break;
       const failed = all.indexOf('\x1e');
       if (failed >= 0) throw await wrong(JSON.parse(all.slice(failed + 1)));
-      if (!reply) { settle(); $('talk').setAttribute('aria-busy', 'true'); reply = its(); }
+      if (!reply) { settle(); $('talk').setAttribute('aria-busy', 'true'); reply = its(); reply.box.classList.add('new'); }
       reply.show(all);
       down();
     }
@@ -238,6 +254,7 @@ function arrive() {
   $('posts-slip').showModal();
 }
 addEventListener('hashchange', arrive);
+$('busy').prepend(fighter('double'), fighter('you'));
 
 // AI chats. They name one, only that one is opened, then they read it and allow it.
 const NOTE = $('chats-note').textContent;

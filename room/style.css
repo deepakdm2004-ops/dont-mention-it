@@ -31,25 +31,54 @@ button:hover { text-decoration: underline; text-underline-offset: 0.22em; }
 .lamp { position: absolute; top: 0; left: 50%; width: 2.75rem; height: 4.5rem; translate: -50%; line-height: 0; }
 .lamp .glass { fill: var(--glass); stroke: var(--ink); stroke-width: 1.5; transition: fill 300ms; }
 
-/* The talk. Your lines are quiet, its lines are plain, the post is the big thing. */
+/* The talk. You're on the right, your double is on the left, the post is the big thing. */
 main { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; width: min(var(--wide), 100% - 2 * var(--edge)); margin-inline: auto; padding: 5rem 0 2rem; }
-.talk > * + * { margin-top: 1.75rem; }
-.mine { color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
-.mine::before { content: 'you'; display: block; font-size: 0.875rem; font-weight: 550; }
+.talk > * + * { margin-top: 2.25rem; }
+.who { display: flex; align-items: flex-end; gap: 0.6rem; margin-bottom: 0.6rem; color: var(--ink-2); font-size: 0.875rem; font-weight: 550; line-height: 1.3; }
+.mine { display: flex; flex-direction: column; align-items: flex-end; }
+.mine .who { flex-direction: row-reverse; }
+
+/* The fighters. You're in blue, your double is a paler man in red. */
+.fighter { flex: none; width: 2.75rem; height: 2.75rem; overflow: visible; }
+.fighter.you { scale: -1 1; --body: var(--ink); --skin: #c98d62; --glove: #2f6fb0; }
+.fighter.double { --pale: 42%; --body: color-mix(in srgb, var(--ink) var(--pale), var(--paper)); --skin: color-mix(in srgb, #c98d62 var(--pale), var(--paper)); --glove: #de8475; }
+.dark .fighter.you { --glove: #4f93d6; }
+.dark .fighter.double { --pale: 62%; --glove: #b5503f; }
+.body { fill: var(--body); }
+.skin { fill: var(--skin); }
+.band, .glove { fill: var(--glove); }
+.edge { stroke: var(--paper); stroke-width: 1.5; }
+.eye { fill: none; stroke: var(--body); stroke-width: 1.8; stroke-linecap: round; }
+.dark .eye { stroke: var(--paper); }
+.arm { fill: none; stroke: var(--skin); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+/* One quick one-two when a message lands. Then they stand still. */
+.new .cross { animation: punch 260ms 120ms ease-out; }
+.new .jab { animation: punch 300ms 330ms ease-out; }
+@keyframes punch { 40% { transform: translate(9px, -3px); } }
+.said { max-width: 85%; padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: 1.1rem; background: var(--lift); white-space: pre-wrap; overflow-wrap: anywhere; }
 .its .words { white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
 .its .draft { margin: 1.5rem 0 1.1rem; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem); font-weight: 500; line-height: 1.28; letter-spacing: -0.022em; white-space: pre-wrap; overflow-wrap: anywhere; }
 .its .draft.long { font-size: 1.25rem; font-weight: 450; line-height: 1.45; letter-spacing: -0.014em; }
 .its .from { color: var(--ink-2); font-size: 0.9375rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-.acts { display: flex; flex-wrap: wrap; gap: 0 1.35rem; margin-top: 0.6rem; font-size: 1rem; font-weight: 550; }
-.acts :disabled { color: var(--ink-2); text-decoration: none; cursor: default; }
+.acts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; font-size: 1rem; font-weight: 550; }
+.acts button { padding-inline: 1.05rem; border: 1.5px solid var(--ink-2); border-radius: 1.4rem; transition: background 160ms, border-color 160ms, scale 160ms; }
+.acts button:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); text-decoration: none; }
+.acts button:active { scale: 0.96; }
+.acts .copy { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.acts .copy:hover { border-color: var(--ink-2); background: var(--ink-2); }
+.acts :disabled, .acts :disabled:hover { border-color: var(--line); background: none; color: var(--ink-2); cursor: default; }
 
 /* Two corners, still at it. */
-.busy { display: flex; align-items: center; gap: 0.3rem; margin-top: 1.75rem; color: var(--ink-2); font-size: 0.9375rem; }
-.busy span { margin-left: 0.6rem; }
-.busy i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--blue); animation: jab 900ms ease-in-out infinite; }
-.busy i + i { background: var(--red); animation-name: hook; }
-@keyframes jab { 0%, 60%, 100% { translate: 0; } 20% { translate: 0.28rem; } 32% { translate: -0.12rem; } }
-@keyframes hook { 0%, 15%, 100% { translate: 0; } 26% { translate: 0.16rem; } 60% { translate: -0.28rem; } 75% { translate: 0; } }
+.busy { display: flex; align-items: center; margin-top: 2.25rem; color: var(--ink-2); font-size: 0.9375rem; }
+.busy span { margin-left: 1rem; }
+.busy .you { margin-left: 0.5rem; }
+.busy .fighter { animation: bob 1.6s ease-in-out infinite; }
+.busy .jab, .busy .cross { animation: spar 1.6s ease-in-out infinite; }
+.busy .cross { animation-delay: 0.3s; }
+.busy .you, .busy .you .jab { animation-delay: 0.8s; }
+.busy .you .cross { animation-delay: 1.1s; }
+@keyframes bob { 0%, 50%, 100% { translate: 0; } 25%, 75% { translate: 0 1.5px; } }
+@keyframes spar { 0%, 24%, 100% { transform: none; } 10% { transform: translate(8px, -3px); } }
 
 .desk { position: sticky; bottom: 0; width: min(var(--wide), 100% - 2 * var(--edge)); margin-inline: auto; padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); background: var(--paper); transition: background 300ms; }
 .desk form { display: flex; align-items: flex-end; gap: 1rem; padding: 0.9rem 0 0.7rem; border-bottom: 1.5px solid var(--ink-2); }
