@@ -6,10 +6,10 @@ on:
 permissions:
   contents: read
 jobs:
-  # One Mac runs every Node version in turn. GitHub is often short of free Macs, and asking for
-  # three at once meant one of them never arrived and the whole run was marked as failed.
+  # One Intel Mac runs every Node version in turn. GitHub is often short of Apple chip Macs
+  # (macos-latest), and a run fails after 15 minutes if none arrives, with no test failing.
   test:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
