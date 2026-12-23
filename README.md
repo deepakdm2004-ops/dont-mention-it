@@ -5,8 +5,8 @@
 <p align="center">Your own AI, writing posts the way you do.<br>Built with tech founders in mind. Free, and it runs on your computer.</p>
 
 <p align="center">
-  <a href="https://github.com/deepakdm2004-ops/dont-mention-it/actions/workflows/test.yml"><img src="https://github.com/deepakdm2004-ops/dont-mention-it/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
-  <a href="https://github.com/deepakdm2004-ops/dont-mention-it/releases"><img src="https://img.shields.io/github/v/release/deepakdm2004-ops/dont-mention-it" alt="Latest release"></a>
+  <a href="https://github.com/whynotdeepak/dont-mention-it/actions/workflows/test.yml"><img src="https://github.com/whynotdeepak/dont-mention-it/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/whynotdeepak/dont-mention-it/releases"><img src="https://img.shields.io/github/v/release/whynotdeepak/dont-mention-it" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT licence"></a>
   <img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="No dependencies">
 </p>
@@ -26,13 +26,13 @@ It asks what you're up to, listens to how you talk, and gives you one post at a 
 Paste this into Claude Code or Codex:
 
 ```
-set up github.com/deepakdm2004-ops/dont-mention-it and start it
+set up github.com/whynotdeepak/dont-mention-it and start it
 ```
 
 Or do it yourself. You need Node 18 or newer, and there's nothing to install:
 
 ```
-git clone https://github.com/deepakdm2004-ops/dont-mention-it
+git clone https://github.com/whynotdeepak/dont-mention-it
 cd dont-mention-it
 node start.mjs
 ```
@@ -102,7 +102,7 @@ The voice has to be yours, which is why your own words beat everything else in t
 
 ## Help out
 
-Bug reports and "it didn't sound like me" reports are both welcome in [issues](https://github.com/deepakdm2004-ops/dont-mention-it/issues). To change something, read [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, read [SECURITY.md](SECURITY.md).
+Bug reports and "it didn't sound like me" reports are both welcome in [issues](https://github.com/whynotdeepak/dont-mention-it/issues). To change something, read [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, read [SECURITY.md](SECURITY.md).
 
 If it helped, you can [buy me a chai](https://rzp.io/rzp/dontmentionit).
 
