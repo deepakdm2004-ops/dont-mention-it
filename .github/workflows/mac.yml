@@ -6,16 +6,25 @@ on:
 permissions:
   contents: read
 jobs:
+  # One Intel Mac runs every Node version in turn. GitHub is often short of Apple chip Macs
+  # (macos-latest), and a run fails after 15 minutes if none arrives, with no test failing.
   test:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest]
-        node: [18, 22, 24]
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 18
       - run: npm test
+      - uses: actions/setup-node@v5
+        if: ${{ !cancelled() }}
+        with:
+          node-version: 22
+      - run: npm test
+        if: ${{ !cancelled() }}
+      - uses: actions/setup-node@v5
+        if: ${{ !cancelled() }}
+        with:
+          node-version: 24
+      - run: npm test
+        if: ${{ !cancelled() }}
